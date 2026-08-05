@@ -123,3 +123,23 @@ model Entitlement {
   kind String
   expiresAt DateTime?
 }
+
+// Automod rules and DLQ entries
+model AutomodRule {
+  id Int @id @default(autoincrement())
+  guildId String
+  ruleType String
+  pattern String
+  action String
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+}
+
+model DlqEntry {
+  id Int @id @default(autoincrement())
+  source String
+  payload Json
+  reason String?
+  status String @default("failed")
+  createdAt DateTime @default(now())
+}

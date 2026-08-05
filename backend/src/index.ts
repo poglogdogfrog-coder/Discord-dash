@@ -8,6 +8,7 @@ import { authRouter } from './auth/discord';
 import { automodRouter } from './automod/routes';
 import { depositSubmitRouter } from './deposits/submit';
 import { adminRouter } from './admin/dlq';
+import { adminOverridesRouter } from './admin/overrides';
 import { startMonthlyBonusJob } from './jobs/monthlyBonus';
 
 dotenv.config();
@@ -23,6 +24,7 @@ app.use('/auth', authRouter);
 app.use('/automod', automodRouter);
 app.use('/deposits', depositSubmitRouter);
 app.use('/admin', adminRouter);
+app.use('/admin', adminOverridesRouter);
 
 // Start scheduled jobs (monthly bonuses, etc.)
 startMonthlyBonusJob();
