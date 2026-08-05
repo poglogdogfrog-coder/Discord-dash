@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  discordId String?  @unique
+  email     String?
+  createdAt DateTime @default(now())
+  wallets   Wallet[]
+  robloxAccounts UserRobloxAccount[]
+  subscriptions Subscription[]
+  entitlements Entitlement[]
+  depositEvents DepositEvent[]
+}
+
+model UserRobloxAccount {
+  id        Int     @id @default(autoincrement())
+  user      User    @relation(fields: [userId], references: [id])
+  userId    Int
+  robloxUserId String
+  robloxUsername String
+  verifiedAt DateTime?
+}
+
+model DepositEvent {
+  id         Int      @id @default(autoincrement())
+  externalId String   @unique
+  source     String
+  payload    Json
+  status     String   @default("pending")
+  receivedAt DateTime
+  processedAt DateTime?
+  userId     Int?
+  user       User?    @relation(fields: [userId], references: [id])
+  items      DepositItem[]
+}
+
+model DepositItem {
+  id Int @id @default(autoincrement())
+  depositEvent DepositEvent @relation(fields: [depositEventId], references: [id])
+  depositEventId Int
+  itemType String
+  itemKey String?
+  amount Int?
+  meta Json?
+  creditAmount Int?
+  reasonNotCredited String?
+  processedAt DateTime?
+}
+
+model Wallet {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  balance Int @default(0) // stored in 'gems' units
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id Int @id @default(autoincrement())
+  wallet Wallet @relation(fields: [walletId], references: [id])
+  walletId Int
+  amount Int
+  kind String
+  reference String
+  createdAt DateTime @default(now())
+}
+
+model CosmicValuesCache {
+  itemKey String @id
+  value Int?
+  rarity String?
+  lastCheckedAt DateTime
+}
+
+// Shop / Orders / Payments
+model Item {
+  id Int @id @default(autoincrement())
+  sku String @unique
+  name String
+  description String?
+  // price stored in pence (GBP)
+  pricePence Int
+  stock Int?
+  metadata Json?
+  createdAt DateTime @default(now())
+  orders Order[]
+}
+
+model Order {
+  id Int @id @default(autoincrement())
+  buyer User @relation(fields: [buyerId], references: [id])
+  buyerId Int
+  item Item @relation(fields: [itemId], references: [id])
+  itemId Int
+  quantity Int @default(1)
+  totalPricePence Int
+  status String @default("pending")
+  paymentSessionId String?
+  createdAt DateTime @default(now())
+}
+
+model Subscription {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  tier String
+  status String
+  startsAt DateTime
+  endsAt DateTime?
+}
+
+model Entitlement {
+  id Int @id @default(autoincrement())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  kind String
+  expiresAt DateTime?
+}
